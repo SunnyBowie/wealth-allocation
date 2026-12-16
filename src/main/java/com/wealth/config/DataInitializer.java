@@ -52,12 +52,26 @@ public class DataInitializer implements CommandLineRunner {
         LocalDate end = LocalDate.now();
 
         // 资产定义：通用代码、名称、类型、腾讯财经代码
+        // 覆盖多类资产：宽基指数、行业指数、成长指数、个股、ETF、债券、货币、商品、海外QDII
         AssetDef[] assets = {
+                // 宽基指数
                 new AssetDef("000300", "沪深300指数", "INDEX", "sh000300"),
                 new AssetDef("000905", "中证500指数", "INDEX", "sh000905"),
+                new AssetDef("000016", "上证50指数", "INDEX", "sh000016"),
+                new AssetDef("399006", "创业板指", "INDEX", "sz399006"),
+                // 个股
                 new AssetDef("600519", "贵州茅台", "STOCK", "sh600519"),
+                // 宽基ETF
                 new AssetDef("510300", "沪深300ETF", "FUND", "sh510300"),
+                new AssetDef("510500", "中证500ETF", "FUND", "sh510500"),
+                // 行业ETF
+                new AssetDef("512880", "证券ETF", "FUND", "sh512880"),
+                new AssetDef("512800", "银行ETF", "FUND", "sh512800"),
+                // 商品ETF
                 new AssetDef("518880", "黄金ETF", "FUND", "sh518880"),
+                // 海外QDII
+                new AssetDef("513100", "纳指ETF", "FUND", "sh513100"),
+                // 债券 / 货币
                 new AssetDef("511010", "国债ETF", "BOND", "sh511010"),
                 new AssetDef("511990", "华宝添益(货币ETF)", "FUND", "sh511990"),
         };
@@ -66,7 +80,8 @@ public class DataInitializer implements CommandLineRunner {
         int totalSimulated = 0;
         boolean allFromReal = true;
 
-        for (AssetDef asset : assets) {
+        for (int i = 0; i < assets.length; i++) {
+            AssetDef asset = assets[i];
             List<AssetPrice> realData = null;
             try {
                 realData = tencentFinanceClient.fetchDailyKline(
@@ -88,6 +103,16 @@ public class DataInitializer implements CommandLineRunner {
                 int cnt = generateSimulated(asset, start, end);
                 totalSimulated += cnt;
                 log.warn("{} 真实数据拉取失败，已生成模拟数据 {} 条", asset.name, cnt);
+            }
+
+            // 请求限速：避免频繁请求触发腾讯财经 WAF 频率封禁
+            if (i < assets.length - 1) {
+                try {
+                    Thread.sleep(1500);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
             }
         }
 
@@ -136,9 +161,15 @@ public class DataInitializer implements CommandLineRunner {
         switch (asset.code) {
             case "000300": return 3500.0;
             case "000905": return 5500.0;
+            case "000016": return 2800.0;
+            case "399006": return 2200.0;
             case "600519": return 1200.0;
             case "510300": return 3.50;
+            case "510500": return 5.50;
+            case "512880": return 0.90;
+            case "512800": return 1.10;
             case "518880": return 3.80;
+            case "513100": return 1.20;
             case "511010": return 100.0;
             case "511990": return 100.0;
             default: return 100.0;
@@ -149,9 +180,15 @@ public class DataInitializer implements CommandLineRunner {
         switch (asset.code) {
             case "000300": return 0.08;
             case "000905": return 0.10;
+            case "000016": return 0.07;
+            case "399006": return 0.12;
             case "600519": return 0.15;
             case "510300": return 0.08;
+            case "510500": return 0.10;
+            case "512880": return 0.09;
+            case "512800": return 0.07;
             case "518880": return 0.06;
+            case "513100": return 0.14;
             case "511010": return 0.035;
             case "511990": return 0.02;
             default: return 0.05;
@@ -162,9 +199,15 @@ public class DataInitializer implements CommandLineRunner {
         switch (asset.code) {
             case "000300": return 0.20;
             case "000905": return 0.28;
+            case "000016": return 0.18;
+            case "399006": return 0.30;
             case "600519": return 0.30;
             case "510300": return 0.20;
+            case "510500": return 0.28;
+            case "512880": return 0.30;
+            case "512800": return 0.20;
             case "518880": return 0.15;
+            case "513100": return 0.22;
             case "511010": return 0.04;
             case "511990": return 0.005;
             default: return 0.15;

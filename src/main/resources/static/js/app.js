@@ -4,7 +4,7 @@ const API_BASE = '';
 // 全局状态
 let currentUser = null;
 let currentPage = 'login';
-let selectedAssetCodes = ['000300', '000905', '511010', '511990'];
+let selectedAssetCodes = ['000300', '000905', '000016', '399006', '518880', '511010'];
 let riskAnswers = [];
 let questionnaireData = null;
 
@@ -361,11 +361,17 @@ $('#saveAccountBtn').addEventListener('click', async () => {
 const ASSET_POOL = [
     { code: '000300', name: '沪深300指数', type: 'INDEX' },
     { code: '000905', name: '中证500指数', type: 'INDEX' },
+    { code: '000016', name: '上证50指数', type: 'INDEX' },
+    { code: '399006', name: '创业板指', type: 'INDEX' },
     { code: '600519', name: '贵州茅台', type: 'STOCK' },
     { code: '510300', name: '沪深300ETF', type: 'FUND' },
+    { code: '510500', name: '中证500ETF', type: 'FUND' },
+    { code: '512880', name: '证券ETF', type: 'FUND' },
+    { code: '512800', name: '银行ETF', type: 'FUND' },
     { code: '518880', name: '黄金ETF', type: 'FUND' },
+    { code: '513100', name: '纳指ETF', type: 'FUND' },
     { code: '511010', name: '国债ETF', type: 'BOND' },
-    { code: '511990', name: '货币基金ETF', type: 'FUND' },
+    { code: '511990', name: '华宝添益(货币ETF)', type: 'FUND' },
 ];
 
 function loadAssetPool() {
@@ -382,8 +388,8 @@ function loadAssetPool() {
                 selectedAssetCodes = selectedAssetCodes.filter(c => c !== code);
                 chip.classList.remove('selected');
             } else {
-                if (selectedAssetCodes.length >= 6) {
-                    alert('最多选择6个资产');
+                if (selectedAssetCodes.length >= 8) {
+                    alert('最多选择8个资产');
                     return;
                 }
                 selectedAssetCodes.push(code);
