@@ -1,0 +1,452 @@
+:root {
+    --primary: #2b6cb0;
+    --primary-light: #4299e1;
+    --bg: #f5f7fa;
+    --card-bg: #ffffff;
+    --text: #1a202c;
+    --text-muted: #718096;
+    --border: #e2e8f0;
+    --danger: #e53e3e;
+    --success: #38a169;
+    --shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+}
+
+/* 顶栏 */
+.topbar {
+    height: 56px;
+    background: var(--card-bg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    box-shadow: var(--shadow);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 16px;
+}
+
+.brand .logo {
+    font-size: 22px;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* 布局 */
+.layout {
+    display: flex;
+    min-height: calc(100vh - 56px);
+}
+
+.sidebar {
+    width: 200px;
+    background: var(--card-bg);
+    box-shadow: var(--shadow);
+    padding: 16px 0;
+    flex-shrink: 0;
+}
+
+.nav-item {
+    padding: 12px 24px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-left: 3px solid transparent;
+    color: var(--text-muted);
+}
+
+.nav-item:hover {
+    background: #f7fafc;
+    color: var(--text);
+}
+
+.nav-item.active {
+    border-left-color: var(--primary);
+    background: #ebf8ff;
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.content {
+    flex: 1;
+    padding: 24px;
+    overflow-x: hidden;
+}
+
+/* 页面 */
+.page h2 {
+    margin-bottom: 8px;
+    font-size: 20px;
+}
+
+.page .muted {
+    color: var(--text-muted);
+    margin-bottom: 16px;
+}
+
+/* 卡片 */
+.card {
+    background: var(--card-bg);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.card h3 {
+    margin-bottom: 12px;
+    font-size: 15px;
+}
+
+/* 登录/注册卡片 */
+.login-card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 40px;
+    width: 380px;
+    margin: 80px auto;
+}
+
+.login-card h2 {
+    margin-bottom: 8px;
+}
+
+.login-switch {
+    margin-top: 16px;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+.login-switch a {
+    color: var(--primary);
+    text-decoration: none;
+}
+
+/* 表单 */
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 500;
+    color: var(--text);
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+    transition: border 0.2s;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: var(--primary);
+}
+
+.form-row {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.form-row .form-group {
+    flex: 1;
+    min-width: 180px;
+}
+
+.form-actions {
+    margin-top: 8px;
+    display: flex;
+    gap: 12px;
+}
+
+/* 按钮 */
+.btn {
+    padding: 10px 20px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: #fff;
+}
+
+.btn-primary:hover {
+    background: var(--primary-light);
+}
+
+.btn-ghost {
+    background: transparent;
+    border-color: var(--border);
+    color: var(--text);
+}
+
+.btn-ghost:hover {
+    background: #f7fafc;
+}
+
+.btn-block {
+    width: 100%;
+}
+
+.btn-danger {
+    background: transparent;
+    color: var(--danger);
+    border-color: transparent;
+}
+
+.btn-danger:hover {
+    background: #fff5f5;
+}
+
+/* 统计卡片 */
+.stat-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.stat-card {
+    background: var(--card-bg);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    padding: 20px;
+}
+
+.stat-card .label {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.stat-card .value {
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.stat-card .value.positive {
+    color: var(--success);
+}
+
+/* 图表 */
+.chart-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+    gap: 20px;
+}
+
+.chart {
+    width: 100%;
+    height: 360px;
+}
+
+.chart-lg {
+    height: 460px;
+}
+
+/* 表格 */
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table th,
+.table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+
+.table th {
+    background: #f7fafc;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+/* 弹窗 */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-mask {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.4);
+}
+
+.modal-content {
+    position: relative;
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 24px;
+    width: 440px;
+    z-index: 1;
+}
+
+.modal-content h3 {
+    margin-bottom: 16px;
+}
+
+/* 问卷 */
+.question-block {
+    background: var(--card-bg);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    padding: 20px;
+    margin-bottom: 16px;
+}
+
+.question-block .q-title {
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.option-item {
+    display: block;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.option-item:hover {
+    border-color: var(--primary);
+}
+
+.option-item.selected {
+    border-color: var(--primary);
+    background: #ebf8ff;
+}
+
+.option-item input {
+    margin-right: 8px;
+}
+
+/* 资产池 */
+.asset-pool {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.asset-pool .asset-chip {
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.asset-pool .asset-chip.selected {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+}
+
+/* 对比卡片 */
+.compare-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.compare-card {
+    background: var(--card-bg);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    padding: 20px;
+}
+
+.compare-card .strategy-name {
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: var(--primary);
+}
+
+.compare-card .row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    color: var(--text-muted);
+}
+
+.compare-card .row .val {
+    color: var(--text);
+    font-weight: 500;
+}
+
+.compare-card .row .val.positive {
+    color: var(--success);
+}
+
+/* 风险结果 */
+.result-box {
+    background: #ebf8ff;
+    border-radius: 8px;
+    padding: 20px;
+    margin-top: 20px;
+}
+
+.result-box .risk-level {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 8px;
+}
+
+.toolbar {
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: flex-end;
+}

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能个人资产配置与基金定投推荐系统</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+</head>
+<body>
+<header class="topbar">
+    <div class="brand">
+        <span class="logo">📊</span>
+        <span class="title">智能个人资产配置与基金定投推荐系统</span>
+    </div>
+    <div class="user-info" id="userInfo">
+        <span id="userName">未登录</span>
+        <button class="btn btn-ghost" id="logoutBtn" style="display:none;">退出</button>
+    </div>
+</header>
+
+<div class="layout">
+    <nav class="sidebar" id="sidebar">
+        <div class="nav-item active" data-page="dashboard">📈 资产总览</div>
+        <div class="nav-item" data-page="risk">🎯 风险测评</div>
+        <div class="nav-item" data-page="accounts">💼 资产管理</div>
+        <div class="nav-item" data-page="allocation">⚖️ 配置建议</div>
+        <div class="nav-item" data-page="invest">💰 智能定投</div>
+    </nav>
+
+    <main class="content">
+        <!-- 登录页 -->
+        <section id="page-login" class="page">
+            <div class="login-card">
+                <h2>欢迎登录</h2>
+                <p class="muted">智能个人资产配置与基金定投推荐系统</p>
+                <div class="form-group">
+                    <label>用户名</label>
+                    <input type="text" id="loginUsername" placeholder="请输入用户名">
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" id="loginPassword" placeholder="请输入密码">
+                </div>
+                <button class="btn btn-primary btn-block" id="loginBtn">登 录</button>
+                <div class="login-switch">
+                    还没有账号？<a href="javascript:void(0)" id="toRegister">立即注册</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 注册页 -->
+        <section id="page-register" class="page" style="display:none;">
+            <div class="login-card">
+                <h2>注册账号</h2>
+                <p class="muted">创建账户，开始你的智能资产配置之旅</p>
+                <div class="form-group">
+                    <label>用户名</label>
+                    <input type="text" id="regUsername" placeholder="请输入用户名">
+                </div>
+                <div class="form-group">
+                    <label>昵称</label>
+                    <input type="text" id="regNickname" placeholder="请输入昵称（可选）">
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" id="regPassword" placeholder="请输入密码">
+                </div>
+                <button class="btn btn-primary btn-block" id="regBtn">注 册</button>
+                <div class="login-switch">
+                    已有账号？<a href="javascript:void(0)" id="toLogin">返回登录</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 资产总览 -->
+        <section id="page-dashboard" class="page" style="display:none;">
+            <h2>资产总览</h2>
+            <div class="stat-cards" id="statCards"></div>
+            <div class="chart-grid">
+                <div class="card">
+                    <h3>资产配置占比</h3>
+                    <div id="assetPieChart" class="chart"></div>
+                </div>
+                <div class="card">
+                    <h3>分类资产分布</h3>
+                    <div id="assetBarChart" class="chart"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 风险测评 -->
+        <section id="page-risk" class="page" style="display:none;">
+            <h2>风险测评问卷</h2>
+            <p class="muted">完成以下问卷，系统将为您构建投资画像并给出资产配置建议。</p>
+            <div id="questionnaire"></div>
+            <div class="form-actions">
+                <button class="btn btn-primary" id="submitRiskBtn">提交测评</button>
+            </div>
+            <div id="riskResult" style="display:none;"></div>
+        </section>
+
+        <!-- 资产管理 -->
+        <section id="page-accounts" class="page" style="display:none;">
+            <h2>资产管理</h2>
+            <div class="toolbar">
+                <button class="btn btn-primary" id="addAccountBtn">+ 新增账户</button>
+            </div>
+            <div class="card">
+                <table class="table" id="accountTable">
+                    <thead>
+                    <tr>
+                        <th>账户名称</th>
+                        <th>类型</th>
+                        <th>资产代码</th>
+                        <th>资产名称</th>
+                        <th>余额/市值</th>
+                        <th>操作</th>
+                    </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <!-- 新增/编辑账户弹窗 -->
+            <div class="modal" id="accountModal" style="display:none;">
+                <div class="modal-mask"></div>
+                <div class="modal-content">
+                    <h3 id="accountModalTitle">新增账户</h3>
+                    <input type="hidden" id="accountId">
+                    <div class="form-group">
+                        <label>账户名称</label>
+                        <input type="text" id="accountName" placeholder="如：工资卡、证券账户">
+                    </div>
+                    <div class="form-group">
+                        <label>账户类型</label>
+                        <select id="accountType">
+                            <option value="CASH">现金类</option>
+                            <option value="STOCK">股票类</option>
+                            <option value="FUND">基金类</option>
+                            <option value="FIXED_INCOME">固收类</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>资产代码（可选）</label>
+                        <input type="text" id="accountAssetCode" placeholder="如：000300">
+                    </div>
+                    <div class="form-group">
+                        <label>资产名称（可选）</label>
+                        <input type="text" id="accountAssetName" placeholder="如：沪深300指数">
+                    </div>
+                    <div class="form-group">
+                        <label>余额/市值</label>
+                        <input type="number" id="accountBalance" placeholder="0.00">
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-ghost" id="cancelAccountBtn">取消</button>
+                        <button class="btn btn-primary" id="saveAccountBtn">保存</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 配置建议 -->
+        <section id="page-allocation" class="page" style="display:none;">
+            <h2>资产配置建议（马科维茨模型）</h2>
+            <p class="muted">基于马科维茨均值-方差模型计算有效前沿，生成最优持仓权重。</p>
+            <div class="card">
+                <h3>选择资产池</h3>
+                <div id="assetPool" class="asset-pool"></div>
+                <div class="form-actions">
+                    <button class="btn btn-primary" id="calcAllocationBtn">计算配置建议</button>
+                </div>
+            </div>
+            <div id="allocationResult" style="display:none;">
+                <div class="stat-cards" id="allocStatCards"></div>
+                <div class="chart-grid">
+                    <div class="card">
+                        <h3>最优持仓权重</h3>
+                        <div id="allocPieChart" class="chart"></div>
+                    </div>
+                    <div class="card">
+                        <h3>有效前沿</h3>
+                        <div id="frontierChart" class="chart"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 智能定投 -->
+        <section id="page-invest" class="page" style="display:none;">
+            <h2>智能定投模拟</h2>
+            <p class="muted">对比「普通定投」与「均线偏离度智能定投」的历史收益率差异。</p>
+            <div class="card">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>定投标的</label>
+                        <select id="investAsset">
+                            <option value="000300">沪深300指数 (000300)</option>
+                            <option value="000905">中证500指数 (000905)</option>
+                            <option value="600519">贵州茅台 (600519)</option>
+                            <option value="510300">沪深300ETF (510300)</option>
+                            <option value="518880">黄金ETF (518880)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>每期定投金额（元）</label>
+                        <input type="number" id="investAmount" value="1000">
+                    </div>
+                    <div class="form-group">
+                        <label>开始日期</label>
+                        <input type="date" id="investStart" value="2022-01-01">
+                    </div>
+                    <div class="form-group">
+                        <label>结束日期</label>
+                        <input type="date" id="investEnd" value="2026-12-16">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button class="btn btn-primary" id="runBacktestBtn">运行回测</button>
+                </div>
+            </div>
+            <div id="backtestResult" style="display:none;">
+                <div class="compare-cards" id="backtestCards"></div>
+                <div class="card">
+                    <h3>资产价值走势对比</h3>
+                    <div id="backtestChart" class="chart chart-lg"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
