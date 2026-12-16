@@ -118,6 +118,7 @@ document.querySelectorAll('.nav-item').forEach(item => {
         const page = item.dataset.page;
         showPage(page);
         if (page === 'dashboard') loadDashboard();
+        if (page === 'market') loadMarket();
         if (page === 'risk') loadQuestionnaire();
         if (page === 'accounts') loadAccounts();
         if (page === 'allocation') loadAssetPool();
@@ -574,9 +575,108 @@ function renderBacktest(result) {
     });
 }
 
+// ============ 行情看板 ============
+let klineChartInstance = null;
+let marketAssets = [];
+
+async function loadMarket() {
+    try {
+        // 加载资产列表
+        const assets = await api('/api/market/assets');
+        marketAssets = assets;
+        const select = $('#klineAsset');
+        if (select.options.length === 0) {
+            select.innerHTML = assets.map(a => `<option value="${a.code}">${a.name} (${a.code})</option>`).join('');
+        }
+        loadKline();
+    } catch (e) {
+        console.error(e);
+    }
+}
+
+async function loadKline() {
+    const assetCode = $('#klineAsset').value;
+    const limit = $('#klineLimit').value;
+    try {
+        const data = await api(`/api/market/kline?assetCode=${assetCode}&limit=${limit}`);
+        renderKline(data);
+    } catch (e) {
+        console.error(e);
+    }
+}
+
+function renderKline(data) {
+    $('#klineTitle').textContent = `${data.assetName} (${data.assetCode}) K线走势`;
+
+    // ECharts K线数据格式：[开盘, 收盘, 最低, 最高]
+    const klineData = data.klines.map(k => [k.open, k.close, k.low, k.high]);
+    const dates = data.klines.map(k => k.date);
+    const volumes = data.klines.map((k, i) => ({
+        value: k.volume,
+        itemStyle: { color: k.close >= k.open ? '#e53e3e' : '#38a169' }
+    }));
+
+    if (!klineChartInstance) {
+        klineChartInstance = echarts.init($('#klineChart'));
+    }
+    klineChartInstance.setOption({
+        tooltip: {
+            trigger: 'axis',
+            axisPointer: { type: 'cross' },
+            formatter: params => {
+                const k = params[0];
+                if (!k) return '';
+                const idx = k.dataIndex;
+                const d = data.klines[idx];
+                return `${d.date}<br/>开: ${d.open}  收: ${d.close}<br/>高: ${d.high}  低: ${d.low}<br/>量: ${d.volume}`;
+            }
+        },
+        axisPointer: { link: [{ xAxisIndex: 'all' }] },
+        grid: [
+            { left: 70, right: 20, top: 20, height: '60%' },
+            { left: 70, right: 20, top: '72%', height: '18%' }
+        ],
+        xAxis: [
+            { type: 'category', data: dates, boundaryGap: true, axisLine: { onZero: false } },
+            { type: 'category', gridIndex: 1, data: dates, boundaryGap: true, axisLabel: { show: false } }
+        ],
+        yAxis: [
+            { scale: true, splitArea: { show: true } },
+            { gridIndex: 1, splitNumber: 2, axisLabel: { show: false }, axisLine: { show: false }, axisTick: { show: false } }
+        ],
+        dataZoom: [
+            { type: 'inside', xAxisIndex: [0, 1], start: 0, end: 100 },
+            { show: true, xAxisIndex: [0, 1], type: 'slider', bottom: 0, start: 0, end: 100 }
+        ],
+        series: [
+            {
+                type: 'candlestick',
+                data: klineData,
+                itemStyle: {
+                    color: '#e53e3e',        // 涨（阳线）红
+                    color0: '#38a169',       // 跌（阴线）绿
+                    borderColor: '#e53e3e',
+                    borderColor0: '#38a169'
+                }
+            },
+            {
+                name: '成交量',
+                type: 'bar',
+                xAxisIndex: 1,
+                yAxisIndex: 1,
+                data: volumes
+            }
+        ]
+    });
+}
+
+$('#refreshKlineBtn').addEventListener('click', loadKline);
+$('#klineAsset').addEventListener('change', loadKline);
+$('#klineLimit').addEventListener('change', loadKline);
+
 // ============ 初始化 ============
 window.addEventListener('resize', () => {
-    const charts = ['assetPieChart', 'assetBarChart', 'allocPieChart', 'frontierChart', 'backtestChart'];
+    const charts = ['assetPieChart', 'assetBarChart', 'allocPieChart', 'frontierChart', 'backtestChart', 'klineChart'];
     charts.forEach(id => {
         const el = document.getElementById(id);
         if (el) {

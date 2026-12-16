@@ -117,15 +117,23 @@ public class TencentFinanceClient {
                 try {
                     String dateStr = row.get(0).asText();
                     LocalDate date = LocalDate.parse(dateStr);
-                    // 腾讯格式：日期,开盘,收盘,最高,最低,成交量 → 收盘价为第3列
+                    // 腾讯格式：日期,开盘,收盘,最高,最低,成交量
+                    BigDecimal open = new BigDecimal(row.get(1).asText());
                     BigDecimal close = new BigDecimal(row.get(2).asText());
+                    BigDecimal high = new BigDecimal(row.get(3).asText());
+                    BigDecimal low = new BigDecimal(row.get(4).asText());
+                    BigDecimal volume = new BigDecimal(row.get(5).asText());
 
                     AssetPrice ap = new AssetPrice();
                     ap.setAssetCode(code);
                     ap.setAssetName(assetName);
                     ap.setAssetType(assetType);
                     ap.setTradeDate(date);
+                    ap.setOpenPrice(open.setScale(4, RoundingMode.HALF_UP));
                     ap.setClosePrice(close.setScale(4, RoundingMode.HALF_UP));
+                    ap.setHighPrice(high.setScale(4, RoundingMode.HALF_UP));
+                    ap.setLowPrice(low.setScale(4, RoundingMode.HALF_UP));
+                    ap.setVolume(volume.setScale(2, RoundingMode.HALF_UP));
                     list.add(ap);
                 } catch (Exception e) {
                     log.debug("解析K线行失败: {}", row.toString());

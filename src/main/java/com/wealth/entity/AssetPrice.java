@@ -32,8 +32,20 @@ public class AssetPrice {
     @Column(name = "trade_date", nullable = false)
     private LocalDate tradeDate;
 
+    @Column(name = "open_price")
+    private BigDecimal openPrice;
+
     @Column(name = "close_price", nullable = false)
     private BigDecimal closePrice;
+
+    @Column(name = "high_price")
+    private BigDecimal highPrice;
+
+    @Column(name = "low_price")
+    private BigDecimal lowPrice;
+
+    @Column(name = "volume")
+    private BigDecimal volume;
 
     @Column(name = "create_time")
     private LocalDateTime createTime;

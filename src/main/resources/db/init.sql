@@ -51,7 +51,11 @@ CREATE TABLE IF NOT EXISTS `t_asset_price` (
     `asset_name`  VARCHAR(50)   NOT NULL COMMENT '资产名称',
     `asset_type`  VARCHAR(20)   NOT NULL COMMENT '资产类型: STOCK/FUND/BOND/INDEX',
     `trade_date`  DATE          NOT NULL COMMENT '交易日',
+    `open_price`  DECIMAL(18,4) DEFAULT NULL COMMENT '开盘价',
     `close_price` DECIMAL(18,4) NOT NULL COMMENT '收盘价',
+    `high_price`  DECIMAL(18,4) DEFAULT NULL COMMENT '最高价',
+    `low_price`   DECIMAL(18,4) DEFAULT NULL COMMENT '最低价',
+    `volume`      DECIMAL(18,2) DEFAULT NULL COMMENT '成交量',
     `create_time` DATETIME      DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     PRIMARY KEY (`id`),
     KEY `idx_code_date` (`asset_code`, `trade_date`)

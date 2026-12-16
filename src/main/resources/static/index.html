@@ -22,6 +22,7 @@
 <div class="layout">
     <nav class="sidebar" id="sidebar">
         <div class="nav-item active" data-page="dashboard">📈 资产总览</div>
+        <div class="nav-item" data-page="market">📉 行情看板</div>
         <div class="nav-item" data-page="risk">🎯 风险测评</div>
         <div class="nav-item" data-page="accounts">💼 资产管理</div>
         <div class="nav-item" data-page="allocation">⚖️ 配置建议</div>
@@ -86,6 +87,36 @@
                     <h3>分类资产分布</h3>
                     <div id="assetBarChart" class="chart"></div>
                 </div>
+            </div>
+        </section>
+
+        <!-- 行情看板 -->
+        <section id="page-market" class="page" style="display:none;">
+            <h2>行情看板</h2>
+            <p class="muted">K线走势（数据来自腾讯财经，可实时同步）</p>
+            <div class="card">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>选择资产</label>
+                        <select id="klineAsset"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>K线数量</label>
+                        <select id="klineLimit">
+                            <option value="60">近60个交易日</option>
+                            <option value="120" selected>近120个交易日</option>
+                            <option value="250">近250个交易日（1年）</option>
+                            <option value="500">近500个交易日（2年）</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="align-self:flex-end;">
+                        <button class="btn btn-primary" id="refreshKlineBtn">刷新行情</button>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <h3 id="klineTitle">K线走势</h3>
+                <div id="klineChart" class="chart chart-lg"></div>
             </div>
         </section>
 
