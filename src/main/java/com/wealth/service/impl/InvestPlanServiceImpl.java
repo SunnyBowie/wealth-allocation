@@ -17,7 +17,9 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 定投模拟服务实现
@@ -78,7 +80,7 @@ public class InvestPlanServiceImpl implements InvestPlanService {
         vo.setSmart(toResult(smart, "均线偏离度智能定投", "SMART"));
         vo.setTimeSeries(timeSeries);
 
-        // 保存记录
+        // 保存记录（精简结果，不含完整时间序列，避免超长）
         InvestPlan plan = new InvestPlan();
         plan.setUserId(dto.getUserId());
         plan.setAssetCode(dto.getAssetCode());
@@ -89,7 +91,14 @@ public class InvestPlanServiceImpl implements InvestPlanService {
         plan.setEndDate(dto.getEndDate());
         plan.setStrategy("COMPARE");
         try {
-            plan.setResultJson(objectMapper.writeValueAsString(vo));
+            // 仅保存关键指标，完整时间序列由实时回测生成
+            Map<String, Object> summary = new HashMap<>();
+            summary.put("assetCode", vo.getAssetCode());
+            summary.put("assetName", vo.getAssetName());
+            summary.put("period", vo.getPeriod());
+            summary.put("regular", vo.getRegular());
+            summary.put("smart", vo.getSmart());
+            plan.setResultJson(objectMapper.writeValueAsString(summary));
         } catch (Exception ignored) {
         }
         planRepository.save(plan);
